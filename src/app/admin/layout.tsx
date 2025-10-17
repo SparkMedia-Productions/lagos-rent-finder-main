@@ -8,6 +8,7 @@ import {
   PlusSquare,
   LogOut,
   User,
+  ImagePlus,
 } from 'lucide-react';
 
 import {
@@ -28,6 +29,7 @@ import { Logo } from '@/components/Logo';
 const menuItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutGrid },
     { href: '/admin/add', label: 'Add Property', icon: PlusSquare },
+    { href: '/admin/add-image', label: 'Add New Image', icon: ImagePlus },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
