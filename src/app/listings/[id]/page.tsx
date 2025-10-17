@@ -53,7 +53,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
               <CarouselContent>
                 {images.length > 0 ? (
                   images.map((image, index) => (
-                    <CarouselItem key={index}>
+                    <CarouselItem key={image.id}>
                       <div className="aspect-video relative w-full overflow-hidden">
                         <Image
                           src={image!.imageUrl}

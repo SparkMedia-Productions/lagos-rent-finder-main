@@ -44,7 +44,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
               <CarouselContent>
                 {images.length > 0 ? (
                   images.map((image, index) => (
-                    <CarouselItem key={index}>
+                    <CarouselItem key={image.id}>
                       <div className="aspect-[4/3] relative w-full overflow-hidden">
                         <Image
                           src={image!.imageUrl}
