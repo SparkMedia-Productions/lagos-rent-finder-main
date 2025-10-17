@@ -1,3 +1,124 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "img1",
+      "description": "Modern apartment living room",
+      "imageUrl": "https://picsum.photos/seed/1/800/600",
+      "imageHint": "modern apartment"
+    },
+    {
+      "id": "img2",
+      "description": "Cozy bedroom with natural light",
+      "imageUrl": "https://picsum.photos/seed/2/800/600",
+      "imageHint": "cozy bedroom"
+    },
+    {
+      "id": "img3",
+      "description": "Sleek kitchen with new appliances",
+      "imageUrl": "https://picsum.photos/seed/3/800/600",
+      "imageHint": "modern kitchen"
+    },
+    {
+      "id": "img4",
+      "description": "Clean and spacious bathroom",
+      "imageUrl": "https://picsum.photos/seed/4/800/600",
+      "imageHint": "clean bathroom"
+    },
+    {
+      "id": "img5",
+      "description": "Apartment exterior view",
+      "imageUrl": "https://picsum.photos/seed/5/800/600",
+      "imageHint": "apartment exterior"
+    },
+    {
+      "id": "img6",
+      "description": "Living area with a view",
+      "imageUrl": "https://picsum.photos/seed/6/800/600",
+      "imageHint": "living room"
+    },
+    {
+      "id": "img7",
+      "description": "Duplex main entrance",
+      "imageUrl": "https://picsum.photos/seed/7/800/600",
+      "imageHint": "house entrance"
+    },
+    {
+      "id": "img8",
+      "description": "Spacious 2-bedroom apartment",
+      "imageUrl": "https://picsum.photos/seed/8/800/600",
+      "imageHint": "spacious apartment"
+    },
+    {
+      "id": "img9",
+      "description": "Self-contained room interior",
+      "imageUrl": "https://picsum.photos/seed/9/800/600",
+      "imageHint": "studio apartment"
+    },
+    {
+      "id": "img10",
+      "description": "View from the balcony",
+      "imageUrl": "https://picsum.photos/seed/10/800/600",
+      "imageHint": "balcony view"
+    },
+    {
+      "id": "img11",
+      "description": "Another living room perspective",
+      "imageUrl": "https://picsum.photos/seed/11/800/600",
+      "imageHint": "living room"
+    },
+    {
+      "id": "img12",
+      "description": "Second bedroom in a 2-bedroom flat",
+      "imageUrl": "https://picsum.photos/seed/12/800/600",
+      "imageHint": "bedroom"
+    },
+    {
+      "id": "img13",
+      "description": "Kitchen detail shot",
+      "imageUrl": "https://picsum.photos/seed/13/800/600",
+      "imageHint": "kitchen"
+    },
+    {
+      "id": "img14",
+      "description": "Dining area",
+      "imageUrl": "https://picsum.photos/seed/14/800/600",
+      "imageHint": "dining area"
+    },
+    {
+      "id": "img15",
+      "description": "Building facade",
+      "imageUrl": "https://picsum.photos/seed/15/800/600",
+      "imageHint": "apartment building"
+    },
+    {
+      "id": "img16",
+      "description": "Large window in living room",
+      "imageUrl": "https://picsum.photos/seed/16/800/600",
+      "imageHint": "bright room"
+    },
+    {
+      "id": "img17",
+      "description": "Home office space",
+      "imageUrl": "https://picsum.photos/seed/17/800/600",
+      "imageHint": "office space"
+    },
+    {
+      "id": "img18",
+      "description": "Shared compound/garden area",
+      "imageUrl": "https://picsum.photos/seed/18/800/600",
+      "imageHint": "garden"
+    },
+    {
+      "id": "img19",
+      "description": "Property at dusk",
+      "imageUrl": "https://picsum.photos/seed/19/800/600",
+      "imageHint": "house dusk"
+    },
+    {
+      "id": "img20",
+      "description": "Aerial view of the neighborhood",
+      "imageUrl": "https://picsum.photos/seed/20/800/600",
+      "imageHint": "neighborhood aerial"
+    }
+  ]
 }
