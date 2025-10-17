@@ -22,6 +22,7 @@ import { ArrowLeft, Plus, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useRef } from 'react';
+import { fileToBase64 } from '@/lib/utils';
 
 const propertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
@@ -64,19 +65,19 @@ export default function AddPropertyPage() {
     },
   });
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files) {
-      const newPreviews = Array.from(files).map(file => URL.createObjectURL(file));
-      const allPreviews = [...imagePreviews, ...newPreviews];
-      setImagePreviews(allPreviews);
-      setValue('images', allPreviews, { shouldValidate: true });
+      const newImagePromises = Array.from(files).map(file => fileToBase64(file));
+      const base64Images = await Promise.all(newImagePromises);
+      const allImages = [...imagePreviews, ...base64Images];
+      setImagePreviews(allImages);
+      setValue('images', allImages, { shouldValidate: true });
     }
   };
 
   const removeImage = (index: number) => {
     const newPreviews = [...imagePreviews];
-    URL.revokeObjectURL(newPreviews[index]); // Clean up memory
     newPreviews.splice(index, 1);
     setImagePreviews(newPreviews);
     setValue('images', newPreviews, { shouldValidate: true });
@@ -84,8 +85,8 @@ export default function AddPropertyPage() {
   
   const onSubmit = (data: PropertyFormValues) => {
     // In a real app, you'd upload files to a storage bucket (e.g., Firebase Storage)
-    // and replace the blob URLs in `data.images` with the permanent storage URLs.
-    console.log('New Property Data (with local blob URLs):', data);
+    // and use the permanent storage URLs. For this prototype, we're using base64 data URIs.
+    console.log('New Property Data (with base64 image data):', data);
     
     toast({
       title: 'Property Added',
@@ -223,7 +224,6 @@ export default function AddPropertyPage() {
                         width={200}
                         height={150}
                         className="aspect-[4/3] object-cover w-full rounded-md"
-                        onLoad={() => URL.revokeObjectURL(src)} // Clean up after image loads
                       />
                       <Button
                         type="button"

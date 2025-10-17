@@ -24,6 +24,7 @@ import { notFound } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
+import { fileToBase64 } from '@/lib/utils';
 
 const propertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
@@ -88,23 +89,19 @@ export default function EditPropertyPage() {
     notFound();
   }
   
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files) {
-      const newPreviews = Array.from(files).map(file => URL.createObjectURL(file));
-      const allPreviews = [...imagePreviews, ...newPreviews];
-      setImagePreviews(allPreviews);
-      setValue('images', allPreviews, { shouldValidate: true });
+      const newImagePromises = Array.from(files).map(file => fileToBase64(file));
+      const base64Images = await Promise.all(newImagePromises);
+      const allImages = [...imagePreviews, ...base64Images];
+      setImagePreviews(allImages);
+      setValue('images', allImages, { shouldValidate: true });
     }
   };
 
   const removeImage = (index: number) => {
     const newPreviews = [...imagePreviews];
-    const removedUrl = newPreviews[index];
-    // Only revoke if it's a blob URL
-    if (removedUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(removedUrl);
-    }
     newPreviews.splice(index, 1);
     setImagePreviews(newPreviews);
     setValue('images', newPreviews, { shouldValidate: true });
