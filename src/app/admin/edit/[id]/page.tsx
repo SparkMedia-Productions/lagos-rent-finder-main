@@ -59,6 +59,14 @@ export default function EditPropertyPage() {
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(propertySchema),
     defaultValues: {
+      title: '',
+      description: '',
+      location: '',
+      price: 0,
+      apartmentType: '',
+      amenities: '',
+      proximityToPublicTransportation: '',
+      proximityToLandmarks: '',
       images: [],
     },
   });
