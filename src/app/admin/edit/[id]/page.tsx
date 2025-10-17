@@ -56,6 +56,9 @@ export default function EditPropertyPage() {
     formState: { errors },
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(propertySchema),
+    defaultValues: {
+      imageIds: [],
+    },
   });
 
   const selectedImageIds = watch('imageIds', []);
@@ -198,7 +201,7 @@ export default function EditPropertyPage() {
                             <Label
                               htmlFor={image.id}
                               className="block cursor-pointer rounded-md overflow-hidden border-2 border-transparent data-[state=checked]:border-primary"
-                              data-state={field.value.includes(image.id) ? 'checked' : 'unchecked'}
+                              data-state={(field.value || []).includes(image.id) ? 'checked' : 'unchecked'}
                             >
                               <Image
                                 src={image.imageUrl}
@@ -209,12 +212,13 @@ export default function EditPropertyPage() {
                               />
                               <Checkbox
                                 id={image.id}
-                                checked={field.value.includes(image.id)}
+                                checked={(field.value || []).includes(image.id)}
                                 onCheckedChange={(checked) => {
+                                  const currentValue = field.value || [];
                                   return checked
-                                    ? field.onChange([...field.value, image.id])
+                                    ? field.onChange([...currentValue, image.id])
                                     : field.onChange(
-                                        field.value?.filter(
+                                        currentValue.filter(
                                           (value) => value !== image.id
                                         )
                                       )
