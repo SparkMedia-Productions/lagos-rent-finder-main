@@ -8,7 +8,6 @@ import {
   PlusSquare,
   LogOut,
   User,
-  ImagePlus,
 } from 'lucide-react';
 
 import {
@@ -29,7 +28,6 @@ import { Logo } from '@/components/Logo';
 const menuItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutGrid },
     { href: '/admin/add', label: 'Add Property', icon: PlusSquare },
-    { href: '/admin/add-image', label: 'Add New Image', icon: ImagePlus },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -71,7 +69,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </Avatar>
                 <div className="flex-1 overflow-hidden">
                     <p className="text-sm font-semibold truncate">Admin User</p>
-                    <p className="text-xs text-sidebar-foreground/70 truncate">admin@lagosrentfinder.com</p>
+                    <p className="text-xs text-sidebar-foreground/70 truncate">ellisprince001@gmail.com</p>
                 </div>
             </div>
             <SidebarMenu>
