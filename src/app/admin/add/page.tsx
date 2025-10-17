@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -70,7 +71,7 @@ export default function AddPropertyPage() {
     if (files) {
       const newImagePromises = Array.from(files).map(file => fileToBase64(file));
       const base64Images = await Promise.all(newImagePromises);
-      const allImages = [...imagePreviews, ...base64Images];
+      const allImages = [...(control._formValues.images || []), ...base64Images];
       setImagePreviews(allImages);
       setValue('images', allImages, { shouldValidate: true });
     }

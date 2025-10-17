@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter, useParams } from 'next/navigation';
@@ -45,6 +46,9 @@ export default function EditPropertyPage() {
   const params = useParams();
   const { toast } = useToast();
   const propertyId = params.id as string;
+  
+  // This is a temporary solution for the prototype to reflect changes.
+  // In a real app, you would fetch and update data from a database.
   const property = properties.find(p => p.id === propertyId);
 
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
@@ -74,7 +78,10 @@ export default function EditPropertyPage() {
   useEffect(() => {
     if (property) {
       const initialImageUrls = property.imageIds
-        .map(id => PlaceHolderImages.find(img => img.id === id)?.imageUrl)
+        .map(id => {
+          if (id.startsWith('data:')) return id;
+          return PlaceHolderImages.find(img => img.id === id)?.imageUrl;
+        })
         .filter((url): url is string => !!url);
       
       setImagePreviews(initialImageUrls);
@@ -102,7 +109,7 @@ export default function EditPropertyPage() {
     if (files) {
       const newImagePromises = Array.from(files).map(file => fileToBase64(file));
       const base64Images = await Promise.all(newImagePromises);
-      const allImages = [...imagePreviews, ...base64Images];
+      const allImages = [...(control._formValues.images || []), ...base64Images];
       setImagePreviews(allImages);
       setValue('images', allImages, { shouldValidate: true });
     }
@@ -117,6 +124,18 @@ export default function EditPropertyPage() {
 
   const onSubmit = (data: PropertyFormValues) => {
     console.log('Updated Property Data:', data);
+    
+    // In a real app, this would be an API call to update the database.
+    // For this prototype, we'll just modify the in-memory array.
+    const propertyIndex = properties.findIndex(p => p.id === propertyId);
+    if (propertyIndex !== -1 && property) {
+        properties[propertyIndex] = {
+            ...property,
+            ...data,
+            imageIds: data.images, // Use the new base64 URIs
+        };
+    }
+
     toast({
       title: 'Property Updated',
       description: `The property "${data.title}" has been successfully updated.`,

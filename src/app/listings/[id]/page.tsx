@@ -1,3 +1,4 @@
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { properties } from '@/lib/data';
@@ -16,6 +17,7 @@ import { Separator } from '@/components/ui/separator';
 import { InquiryForm } from '@/components/InquiryForm';
 import { SummaryGenerator } from '@/components/SummaryGenerator';
 import { MapPin, Building2, Tag, CheckCircle } from 'lucide-react';
+import type { ImagePlaceholder } from '@/lib/placeholder-images';
 
 export default function PropertyDetailPage({ params }: { params: { id: string } }) {
   const property = properties.find(p => p.id === params.id);
@@ -25,8 +27,19 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
   }
 
   const images = property.imageIds
-    .map(id => PlaceHolderImages.find(img => img.id === id))
-    .filter(Boolean);
+    .map(id => {
+      if (id.startsWith('data:')) {
+        return {
+          id: id,
+          imageUrl: id,
+          description: 'Uploaded image',
+          imageHint: 'uploaded'
+        };
+      }
+      return PlaceHolderImages.find(img => img.id === id);
+    })
+    .filter((img): img is ImagePlaceholder => !!img);
+
 
   const amenities = property.amenities.split(',').map(item => item.trim());
 

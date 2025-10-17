@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Building2, Tag } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import type { ImagePlaceholder } from '@/lib/placeholder-images';
 
 interface PropertyCardProps {
   property: Property;
@@ -20,8 +22,18 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property }: PropertyCardProps) {
   const images = property.imageIds
-    .map((id) => PlaceHolderImages.find((img) => img.id === id))
-    .filter(Boolean);
+    .map((id) => {
+      if (id.startsWith('data:')) {
+        return {
+          id: id,
+          imageUrl: id,
+          description: 'Uploaded image',
+          imageHint: 'uploaded'
+        };
+      }
+      return PlaceHolderImages.find((img) => img.id === id);
+    })
+    .filter((img): img is ImagePlaceholder => !!img);
 
   return (
     <Card className="overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1 duration-300">
