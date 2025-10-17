@@ -17,8 +17,8 @@ function filterProperties(searchParams: SearchParams): Property[] {
 
     if (property.status === 'Rented') return false;
 
-    const locationMatch = !location || property.location === location;
-    const typeMatch = !type || property.apartmentType === type;
+    const locationMatch = !location || location === 'any-location' || property.location === location;
+    const typeMatch = !type || type === 'any-type' || property.apartmentType === type;
     const priceMatch = !price || property.price <= Number(price);
     
     return locationMatch && typeMatch && priceMatch;

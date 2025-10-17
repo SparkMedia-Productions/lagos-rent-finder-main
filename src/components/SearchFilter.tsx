@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { MapPin, Building2, Wallet, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,14 +20,15 @@ const MAX_PRICE = 10000000;
 
 export function SearchFilter() {
   const router = useRouter();
-  const [location, setLocation] = useState('');
-  const [apartmentType, setApartmentType] = useState('');
-  const [priceRange, setPriceRange] = useState([MAX_PRICE / 2]);
+  const searchParams = useSearchParams();
+  const [location, setLocation] = useState(searchParams.get('location') || '');
+  const [apartmentType, setApartmentType] = useState(searchParams.get('type') || '');
+  const [priceRange, setPriceRange] = useState([Number(searchParams.get('price')) || MAX_PRICE / 2]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
-    if (location) params.append('location', location);
-    if (apartmentType) params.append('type', apartmentType);
+    if (location && location !== 'any-location') params.append('location', location);
+    if (apartmentType && apartmentType !== 'any-type') params.append('type', apartmentType);
     params.append('price', priceRange[0].toString());
     router.push(`/listings?${params.toString()}`);
   };
@@ -42,12 +43,12 @@ export function SearchFilter() {
               <MapPin className="h-4 w-4 text-primary" />
               <span>Location</span>
             </div>
-            <Select onValueChange={setLocation}>
+            <Select onValueChange={setLocation} value={location}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Any location" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any location</SelectItem>
+                <SelectItem value="any-location">Any location</SelectItem>
                 {locations.map((loc) => (
                   <SelectItem key={loc} value={loc}>{loc}</SelectItem>
                 ))}
@@ -61,12 +62,12 @@ export function SearchFilter() {
               <Building2 className="h-4 w-4 text-primary" />
               <span>Apartment Type</span>
             </div>
-            <Select onValueChange={setApartmentType}>
+            <Select onValueChange={setApartmentType} value={apartmentType}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Any type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Any type</SelectItem>
+                <SelectItem value="any-type">Any type</SelectItem>
                 {apartmentTypes.map((type) => (
                   <SelectItem key={type} value={type}>{type}</SelectItem>
                 ))}
