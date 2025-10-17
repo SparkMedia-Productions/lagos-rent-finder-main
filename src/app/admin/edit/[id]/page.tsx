@@ -18,14 +18,12 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { properties, locations, apartmentTypes } from '@/lib/data';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
-import { Checkbox } from '@/components/ui/checkbox';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 const propertySchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
@@ -36,7 +34,7 @@ const propertySchema = z.object({
   amenities: z.string().min(3, 'Amenities must be at least 3 characters'),
   proximityToPublicTransportation: z.string().optional(),
   proximityToLandmarks: z.string().optional(),
-  imageIds: z.array(z.string()).min(1, 'Please select at least one image'),
+  images: z.array(z.string()).min(1, 'Please upload at least one image'),
 });
 
 type PropertyFormValues = z.infer<typeof propertySchema>;
@@ -48,23 +46,30 @@ export default function EditPropertyPage() {
   const propertyId = params.id as string;
   const property = properties.find(p => p.id === propertyId);
 
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const {
     control,
     handleSubmit,
     reset,
-    watch,
+    setValue,
     formState: { errors },
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(propertySchema),
     defaultValues: {
-      imageIds: [],
+      images: [],
     },
   });
 
-  const selectedImageIds = watch('imageIds', []);
-
   useEffect(() => {
     if (property) {
+      const initialImageUrls = property.imageIds
+        .map(id => PlaceHolderImages.find(img => img.id === id)?.imageUrl)
+        .filter((url): url is string => !!url);
+      
+      setImagePreviews(initialImageUrls);
+      
       reset({
         title: property.title,
         description: property.description,
@@ -74,7 +79,7 @@ export default function EditPropertyPage() {
         amenities: property.amenities,
         proximityToPublicTransportation: property.proximityToPublicTransportation,
         proximityToLandmarks: property.proximityToLandmarks,
-        imageIds: property.imageIds,
+        images: initialImageUrls,
       });
     }
   }, [property, reset]);
@@ -82,6 +87,28 @@ export default function EditPropertyPage() {
   if (!property) {
     notFound();
   }
+  
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      const newPreviews = Array.from(files).map(file => URL.createObjectURL(file));
+      const allPreviews = [...imagePreviews, ...newPreviews];
+      setImagePreviews(allPreviews);
+      setValue('images', allPreviews, { shouldValidate: true });
+    }
+  };
+
+  const removeImage = (index: number) => {
+    const newPreviews = [...imagePreviews];
+    const removedUrl = newPreviews[index];
+    // Only revoke if it's a blob URL
+    if (removedUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(removedUrl);
+    }
+    newPreviews.splice(index, 1);
+    setImagePreviews(newPreviews);
+    setValue('images', newPreviews, { shouldValidate: true });
+  };
 
   const onSubmit = (data: PropertyFormValues) => {
     console.log('Updated Property Data:', data);
@@ -91,9 +118,6 @@ export default function EditPropertyPage() {
     });
     router.push('/admin');
   };
-
-  const selectedImages = PlaceHolderImages.filter(img => selectedImageIds.includes(img.id));
-  const availableImages = PlaceHolderImages.filter(img => !selectedImageIds.includes(img.id));
 
   return (
     <div>
@@ -187,53 +211,58 @@ export default function EditPropertyPage() {
               {errors.description && <p className="text-sm font-medium text-destructive">{errors.description.message}</p>}
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-4">
               <Label>Property Images</Label>
-              <Controller
-                name="imageIds"
-                control={control}
-                render={({ field }) => (
-                  <Card>
-                    <ScrollArea className="h-72">
-                      <CardContent className="p-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {PlaceHolderImages.map((image) => (
-                          <div key={image.id} className="relative group">
-                            <Label
-                              htmlFor={image.id}
-                              className="block cursor-pointer rounded-md overflow-hidden border-2 border-transparent data-[state=checked]:border-primary"
-                              data-state={(field.value || []).includes(image.id) ? 'checked' : 'unchecked'}
-                            >
-                              <Image
-                                src={image.imageUrl}
-                                alt={image.description}
-                                width={200}
-                                height={150}
-                                className="aspect-[4/3] object-cover w-full"
-                              />
-                              <Checkbox
-                                id={image.id}
-                                checked={(field.value || []).includes(image.id)}
-                                onCheckedChange={(checked) => {
-                                  const currentValue = field.value || [];
-                                  return checked
-                                    ? field.onChange([...currentValue, image.id])
-                                    : field.onChange(
-                                        currentValue.filter(
-                                          (value) => value !== image.id
-                                        )
-                                      )
-                                }}
-                                className="absolute top-2 right-2 z-10 bg-background/80"
-                              />
-                            </Label>
-                          </div>
-                        ))}
-                      </CardContent>
-                    </ScrollArea>
-                  </Card>
-                )}
-              />
-              {errors.imageIds && <p className="text-sm font-medium text-destructive">{errors.imageIds.message}</p>}
+              <Card className="border-2 border-dashed">
+                <CardContent className="p-6 text-center">
+                  <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
+                   <p className="mt-4 text-sm text-muted-foreground">
+                    Drag and drop files here, or click to browse.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-4"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Browse Files
+                  </Button>
+                  <Input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+                </CardContent>
+              </Card>
+              {errors.images && <p className="text-sm font-medium text-destructive">{errors.images.message}</p>}
+              
+              {imagePreviews.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+                  {imagePreviews.map((src, index) => (
+                    <div key={src} className="relative group">
+                      <Image
+                        src={src}
+                        alt={`Preview ${index + 1}`}
+                        width={200}
+                        height={150}
+                        className="aspect-[4/3] object-cover w-full rounded-md"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => removeImage(index)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
